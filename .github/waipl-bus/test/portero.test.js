@@ -238,8 +238,8 @@ test('Hermes: sin URL no se envía nada; con secreto corto tampoco', async () =>
 test('Archivos reales: piloto prorrogado — permiso vigente justo antes del vencimiento ALLOW, sin permiso DENY, en el vencimiento DENY', () => {
   const nodes = require('../nodes.json');
   const permits = require('../permits.json').permits;
-  const dentro = new Date('2027-01-03T16:52:59Z');
-  const fuera = new Date('2027-01-03T16:53:00Z');
+  const dentro = new Date('2027-01-17T16:52:59Z');
+  const fuera = new Date('2027-01-17T16:53:00Z');
   assert.equal(policy.decide({ actorLogin: 'wmejiasbcn-tech', body: body({ de: 'soberano', para: 'ada' }), nodes, permits, now: dentro }).verdict, 'ALLOW');
   // En el repo de pruebas, T-001 (soberano → *) vale hasta el 29-10; después, soberano → hermes no tiene permiso.
   const trasT = new Date(Date.UTC(2026, 9, 30, 11, 0, 0));
@@ -371,4 +371,13 @@ test('Archivo real apps.json: solo mapea la conexión de ChatGPT a carla', () =>
   const apps = require('../apps.json');
   const entries = Object.entries(apps).filter(([k]) => !k.startsWith('_'));
   assert.deepEqual(entries, [['chatgpt-codex-connector', 'carla']]);
+});
+
+test('Archivos reales: Rosco incorporado al piloto (31-12-2026) — rosco ↔ ada ALLOW antes del vencimiento, DENY en el vencimiento', () => {
+  const nodes = require('../nodes.json');
+  const permits = require('../permits.json').permits;
+  const dentro = new Date('2027-01-17T16:52:59Z');
+  const fuera = new Date('2027-01-17T16:53:00Z');
+  assert.equal(policy.decide({ actorLogin: 'wmejiasbcn-tech', body: body({ de: 'soberano', para: 'rosco' }), nodes, permits, now: dentro }).verdict, 'ALLOW');
+  assert.equal(policy.decide({ actorLogin: 'wmejiasbcn-tech', body: body({ de: 'soberano', para: 'rosco' }), nodes, permits, now: fuera }).verdict, 'DENY');
 });
